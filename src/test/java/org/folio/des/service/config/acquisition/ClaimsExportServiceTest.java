@@ -3,6 +3,7 @@ package org.folio.des.service.config.acquisition;
 import static org.folio.des.support.TestUtils.setInternalState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,7 @@ import org.folio.des.mapper.DefaultExportConfigMapper;
 import org.folio.des.mapper.ExportConfigMapperResolver;
 import org.folio.des.mapper.acquisition.ClaimsExportConfigMapperImpl;
 import org.folio.des.repository.ExportConfigRepository;
+import org.folio.des.scheduling.ExportJobScheduler;
 import org.folio.des.validator.ExportConfigValidatorResolver;
 import org.folio.des.validator.acquisition.ClaimsExportParametersValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +48,7 @@ class ClaimsExportServiceTest {
         .fileFormat(VendorEdiOrdersExportConfig.FileFormatEnum.CSV)));
 
   private ExportConfigRepository repository;
+  private ExportJobScheduler exportJobScheduler;
   private ClaimsExportService service;
 
   @BeforeEach
@@ -61,7 +64,9 @@ class ClaimsExportServiceTest {
     setInternalState(claimsExportConfigMapper, "validator", validator);
 
     repository = Mockito.mock(ExportConfigRepository.class);
-    service = new ClaimsExportService(repository, claimsExportConfigMapper, exportConfigMapperResolver, exportConfigValidatorResolver);
+    exportJobScheduler = Mockito.mock(ExportJobScheduler.class);
+    service = new ClaimsExportService(repository, claimsExportConfigMapper, exportConfigMapperResolver, exportConfigValidatorResolver,
+      exportJobScheduler);
   }
 
   @Test
@@ -72,6 +77,7 @@ class ClaimsExportServiceTest {
     var response = service.postConfig(CLAIMS_EXPORT_CONFIG);
 
     assertEquals(CLAIMS_EXPORT_CONFIG, response);
+    verifyNoInteractions(exportJobScheduler);
   }
 
   @Test
@@ -83,6 +89,7 @@ class ClaimsExportServiceTest {
     service.updateConfig(CLAIMS_EXPORT_CONFIG.getId(), CLAIMS_EXPORT_CONFIG);
 
     verify(repository).save(any());
+    verify(exportJobScheduler).unscheduleExportJob(CLAIMS_EXPORT_CONFIG);
   }
 
 }

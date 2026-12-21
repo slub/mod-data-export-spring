@@ -1,3 +1,8 @@
+## YYYY-MM-DD v3.6.3
+
+### Bug fixes
+* [MODEXPS-328](https://folio-org.atlassian.net/browse/MODEXPS-328) Remove the schedule when an Ordering integration is changed to Claiming; scheduled runs of a non-Ordering configuration unschedule themselves
+
 ## 2026-11-12 v3.6.2
 
 [Full Changelog](https://github.com/folio-org/mod-data-export-spring/compare/v3.6.1...v3.6.2)
